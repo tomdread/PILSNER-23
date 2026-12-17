@@ -11,8 +11,13 @@ const char *const CH_SHORT[NCH] = {"BD", "BS", "SD", "HH"};
 const int CH_NOTE[NCH] = {36, 37, 38, 39};
 const int CH_GM[NCH] = {36, 41, 38, 42};
 
+#ifdef __wasm__
+const float LEN_BEATS[NLEN] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+const char *const LEN_NAME[NLEN] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"};
+#else
 const float LEN_BEATS[NLEN] = {1, 2, 3, 4, 5, 6, 7, 8, 12, 16};
 const char *const LEN_NAME[NLEN] = {"1", "2", "3", "4", "5", "6", "7", "8", "12", "16"};
+#endif
 const float WR_RATE_BEATS[NWRRATE] = {0.125f, 0.25f, 1.0f / 6.0f, 0.5f, 1.0f / 3.0f, 1.0f, 2.0f, 4.0f};
 const char *const WR_RATE_NAME[NWRRATE] = {"1/32", "1/16", "1/16T", "1/8", "1/8T", "1/4", "1/2", "1/1"};
 
@@ -66,10 +71,10 @@ const ParamDef PARAMS[NPARAM] = {
     {"bs_level", "Bass Level", "LEVEL", 0.65f, K_PCT, 0, nullptr},
     {"sd_level", "Snare Level", "LEVEL", 0.65f, K_PCT, 0, nullptr},
     {"hh_level", "Hats Level", "LEVEL", 0.55f, K_PCT, 0, nullptr},
-    {"lp1_len", "Loop 1 Length", "LOOP BEATS", 3.0f / 9.0f, K_LEN, NLEN, LEN_NAME},
-    {"lp2_len", "Loop 2 Length", "LOOP BEATS", 3.0f / 9.0f, K_LEN, NLEN, LEN_NAME},
-    {"lp3_len", "Loop 3 Length", "LOOP BEATS", 3.0f / 9.0f, K_LEN, NLEN, LEN_NAME},
-    {"lp4_len", "Loop 4 Length", "LOOP BEATS", 3.0f / 9.0f, K_LEN, NLEN, LEN_NAME},
+    {"lp1_len", "Loop 1 Length", "LOOP BEATS", 3.0f / (NLEN - 1), K_LEN, NLEN, LEN_NAME},
+    {"lp2_len", "Loop 2 Length", "LOOP BEATS", 3.0f / (NLEN - 1), K_LEN, NLEN, LEN_NAME},
+    {"lp3_len", "Loop 3 Length", "LOOP BEATS", 3.0f / (NLEN - 1), K_LEN, NLEN, LEN_NAME},
+    {"lp4_len", "Loop 4 Length", "LOOP BEATS", 3.0f / (NLEN - 1), K_LEN, NLEN, LEN_NAME},
     {"tempo", "Tempo", "TEMPO", 0.4f, K_BPM, 0, nullptr},
     {"quant", "Loop Quantize", "QUANTIZE", 0.0f, K_CHOICE, 3, C_QUANT},
     {"wr_rate", "Wirrwarr Rate", "RATE", 1.0f / 7.0f, K_CHOICE, NWRRATE, WR_RATE_NAME},

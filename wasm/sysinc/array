@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#pragma once
+#include <stddef.h>
+namespace std {
+template<class T, size_t N> struct array {
+    T data[N];
+    const T& operator[](size_t i) const { return data[i]; }
+};
+template<class T, class U> struct pair { T first; U second; };
+}

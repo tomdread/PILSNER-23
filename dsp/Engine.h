@@ -91,6 +91,7 @@ public:
     bool rec[NCH] = {};
 
     /* what the panel shows */
+    uint32_t registerBits() const { return reg; }
     std::atomic<float> envNow[NCH];
     std::atomic<float> loopPhase[NCH];       /* 0..1 (-1: stopped) */
     std::atomic<float> srcNow[NSRC];

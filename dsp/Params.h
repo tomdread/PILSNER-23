@@ -63,7 +63,11 @@ enum LfoShape { LFO_TRI, LFO_SQR, LFO_RND };
 enum WrBits { WR_8, WR_16 };
 
 /* the loopers' lengths, in beats */
+#ifdef __wasm__
+constexpr int NLEN = 16;
+#else
 constexpr int NLEN = 10;
+#endif
 extern const float LEN_BEATS[NLEN];
 extern const char *const LEN_NAME[NLEN];
 /* WIRRWARR's clock: a division of the beat */

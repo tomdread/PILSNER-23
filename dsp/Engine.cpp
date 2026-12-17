@@ -352,8 +352,18 @@ void Engine::processSlice(float *Lo, float *Ro, int n, const Transport &t)
     } else if (!running || lastPpq < 0.0 || t.ppq < lastPpq - 0.05 || t.ppq > lastPpq + 1.0) {
         /* started, or the host jumped: the loopers pick up from here */
         running = true;
-        for (int c = 0; c < NCH; ++c)
+        for (int c = 0; c < NCH; ++c) {
             loopPrev[c] = -1.0;
+#ifdef __wasm__
+            // Include the downbeat when the standalone clock restarts at zero.
+            if (t.ppq == 0.0) {
+                loopPrev[c] = LEN_BEATS[stepOf(P_LP1_LEN + c, param[P_LP1_LEN + c])] - 1e-8;
+                loopGate[c] = 0;
+                dstPrev[D_TRIG1 + c] = 0;
+                skipCh[c] = -1;
+            }
+#endif
+        }
         for (int i = 0; i < 7; ++i)
             clkPrevIdx[i] = -1;
         wrPrevIdx = -1;
@@ -605,12 +615,12 @@ const std::vector<Preset> &factoryPresets()
          {grid({0, 1, 2, 3}), grid({0.5f, 1.75f, 2.5f, 3.5f}, 0.8f), grid({1, 3}), grid({0.5f, 1.5f, 2.5f, 3.5f, 3.75f}, 0.7f)}},
         {"SCHAUMKRONE", 128.0f,
          {{P_HH_MODE, 1.0f}, {P_SH4_DECAY, 0.55f}, {P_HH_SEND, 0.45f}, {P_REV_MIX, 0.5f}, {P_BS_WAVE, 0.8f}, {P_BS_RES, 0.6f},
-          {P_LP2_LEN, 4.0f / 9.0f}, {P_LP4_LEN, 2.0f / 9.0f}},
+          {P_LP2_LEN, 4.0f / (NLEN - 1)}, {P_LP4_LEN, 2.0f / (NLEN - 1)}},
          {{S_ENV1, D_CUT_BS, 0}, {S_LFO, D_COLOR_HH, 2}},
          {grid({0, 1, 2, 3}), grid({0.75f, 1.5f, 2.75f, 3.25f, 4.5f}, 0.8f), grid({1, 3, 3.75f}), grid({0.5f, 2.0f})}},
         {"ORGANISMUS", 104.0f,
          {{P_WR_CHAOS, 0.45f}, {P_WR_RATE, 1.0f / 7.0f}, {P_SD_SEND, 0.4f}, {P_DLY_MIX, 0.4f}, {P_DLY_FDBK, 0.55f},
-          {P_LP1_LEN, 4.0f / 9.0f}, {P_LP3_LEN, 6.0f / 9.0f}, {P_QUANT, 0.5f}},
+          {P_LP1_LEN, 4.0f / (NLEN - 1)}, {P_LP3_LEN, 6.0f / (NLEN - 1)}, {P_QUANT, 0.5f}},
          {{S_WR_G1, D_TRIG4, 1}, {S_WR_CV1, D_FM4, 3}, {S_WR_G2, D_REC3, 4}, {S_LFO, D_FM2, 2}},
          {grid({0, 1.5f, 2.5f, 4.0f}), grid({0, 0.75f, 2.25f, 3.0f, 4.25f}, 0.8f), grid({1, 3, 5.5f}), {}}},
         {"KELLERBIER DRONE", 90.0f,
@@ -619,8 +629,8 @@ const std::vector<Preset> &factoryPresets()
          {{S_LFO, D_CUT_BS, 2}, {S_WR_CV2, D_FM2, 3}, {S_CLK8, D_WR_CLK, 0}, {S_ENV1, D_COLOR_HH, 5}},
          {grid({0, 2.5f}), {}, grid({3.0f}, 0.6f), {}}},
         {"BROKEN BREAKS", 96.0f,
-         {{P_BD_PUNCH, 0.65f}, {P_BD_DRIVE, 0.5f}, {P_SD_TONE, 0.62f}, {P_SD_RATTLE, 0.55f}, {P_LP1_LEN, 7.0f / 9.0f},
-          {P_LP3_LEN, 7.0f / 9.0f}, {P_LP4_LEN, 1.0f / 9.0f}, {P_DRIVE, 0.35f}},
+         {{P_BD_PUNCH, 0.65f}, {P_BD_DRIVE, 0.5f}, {P_SD_TONE, 0.62f}, {P_SD_RATTLE, 0.55f}, {P_LP1_LEN, 7.0f / (NLEN - 1)},
+          {P_LP3_LEN, 7.0f / (NLEN - 1)}, {P_LP4_LEN, 1.0f / (NLEN - 1)}, {P_DRIVE, 0.35f}},
          {},
          {grid({0, 1.75f, 2.5f, 4.0f, 5.75f, 6.25f}), grid({0.5f, 4.5f}, 0.7f), grid({1, 3, 3.75f, 5, 7, 7.5f}),
           grid({0, 0.5f, 1.0f, 1.25f, 1.5f}, 0.75f)}},
